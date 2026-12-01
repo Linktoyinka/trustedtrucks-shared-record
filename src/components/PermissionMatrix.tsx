@@ -138,7 +138,7 @@ export function PermissionMatrix({ role, state }: { role: RoleId; state: Shipmen
             </summary>
             {s.rows.map((row) => (
               <div key={row.key} className={styles.stackItem}>
-                <h4 className={styles.stackLabel}>{row.label}</h4>
+                <h3 className={styles.stackLabel}>{row.label}</h3>
                 <dl className={styles.stackCells}>
                   {ROLE_IDS.map((r) => (
                     <div key={r} data-active={r === role || undefined}>
