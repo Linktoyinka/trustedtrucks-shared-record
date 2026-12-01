@@ -6,6 +6,7 @@
 
 .inner {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   padding: 1.25rem;
 }
@@ -42,6 +43,7 @@
 .option {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   min-height: 4rem;
   padding: 0.7rem 0.85rem;
@@ -133,6 +135,7 @@
 .terms {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.45rem;
   font-size: 0.9rem;
 }
