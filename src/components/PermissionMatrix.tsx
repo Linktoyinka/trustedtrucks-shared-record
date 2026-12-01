@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
 import { CONDITIONS, holds } from '@/domain/conditions';
 import type { Access, FieldId } from '@/domain/policy';
 import { ACTION_IDS, ACTIONS, FIELD_GROUPS, FIELD_IDS, FIELDS, GROUP_LABEL } from '@/domain/policy';
@@ -76,8 +79,57 @@ function CellView({ cell }: { cell: Cell }) {
   );
 }
 
+type LayoutMode =
+  | { kind: 'pending'; ref: React.RefObject<HTMLDivElement | null> }
+  | { kind: 'table' }
+  | { kind: 'stacked' };
+
+const WIDE = '(min-width: 900px)';
+
+/**
+ * The matrix is a large table below the fold. It mounts when it nears the
+ * viewport, and only in the layout that fits: a table on wide screens, a
+ * stacked list on narrow ones. Without IntersectionObserver it mounts at once.
+ */
+function useLayoutMode(): LayoutMode {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [near, setNear] = useState(false);
+  const [wide, setWide] = useState(true);
+
+  useEffect(() => {
+    if (typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia(WIDE);
+      setWide(mq.matches);
+      const onChange = (e: MediaQueryListEvent) => setWide(e.matches);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (near) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setNear(true);
+      },
+      { rootMargin: '800px 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+
+  if (!near) return { kind: 'pending', ref };
+  return wide ? { kind: 'table' } : { kind: 'stacked' };
+}
+
 export function PermissionMatrix({ role, state }: { role: RoleId; state: ShipmentState }) {
-  const sections = matrixSections(state);
+  const mode = useLayoutMode();
+  const sections = mode.kind === 'pending' ? [] : matrixSections(state);
 
   return (
     <section className={styles.matrix} aria-labelledby="matrix-heading">
@@ -92,7 +144,13 @@ export function PermissionMatrix({ role, state }: { role: RoleId; state: Shipmen
         capacity, {ROLES[role].role}, is highlighted.
       </p>
 
-      <div className={styles.tableWrap}>
+      {mode.kind === 'pending' && (
+        <div ref={mode.ref} className={styles.placeholder}>
+          <p>The matrix renders as it scrolls into view.</p>
+        </div>
+      )}
+
+      {mode.kind === 'table' && (
         <table className={styles.table}>
           <caption className="sr-only">
             Field visibility and action authority for each acting capacity on TT/00241
@@ -128,32 +186,34 @@ export function PermissionMatrix({ role, state }: { role: RoleId; state: Shipmen
             </tbody>
           ))}
         </table>
-      </div>
+      )}
 
-      <div className={styles.stacked}>
-        {sections.map((s, i) => (
-          <details key={s.title} className={styles.stackGroup} open={i === 0}>
-            <summary className={styles.stackTitle}>
-              {s.title} <span className={styles.count}>({s.rows.length})</span>
-            </summary>
-            {s.rows.map((row) => (
-              <div key={row.key} className={styles.stackItem}>
-                <h3 className={styles.stackLabel}>{row.label}</h3>
-                <dl className={styles.stackCells}>
-                  {ROLE_IDS.map((r) => (
-                    <div key={r} data-active={r === role || undefined}>
-                      <dt>{ROLES[r].role}</dt>
-                      <dd>
-                        <CellView cell={row.cells[r]} />
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            ))}
-          </details>
-        ))}
-      </div>
+      {mode.kind === 'stacked' && (
+        <div className={styles.stacked}>
+          {sections.map((s, i) => (
+            <details key={s.title} className={styles.stackGroup} open={i === 0}>
+              <summary className={styles.stackTitle}>
+                {s.title} <span className={styles.count}>({s.rows.length})</span>
+              </summary>
+              {s.rows.map((row) => (
+                <div key={row.key} className={styles.stackItem}>
+                  <h3 className={styles.stackLabel}>{row.label}</h3>
+                  <dl className={styles.stackCells}>
+                    {ROLE_IDS.map((r) => (
+                      <div key={r} data-active={r === role || undefined}>
+                        <dt>{ROLES[r].role}</dt>
+                        <dd>
+                          <CellView cell={row.cells[r]} />
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </details>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

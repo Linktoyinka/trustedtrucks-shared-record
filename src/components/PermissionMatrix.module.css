@@ -32,8 +32,12 @@
   color: var(--muted);
 }
 
-.tableWrap {
-  display: none;
+.placeholder {
+  min-height: 60rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .table {
@@ -121,6 +125,7 @@
 
 .stacked {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   border-top: 1px solid var(--ink);
 }
 
@@ -158,6 +163,7 @@
 .stackCells {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.2rem;
   font-size: 0.86rem;
 }
@@ -181,14 +187,4 @@
 
 .stackCells dd {
   margin: 0;
-}
-
-@media (min-width: 900px) {
-  .tableWrap {
-    display: block;
-  }
-
-  .stacked {
-    display: none;
-  }
 }
