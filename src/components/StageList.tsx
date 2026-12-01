@@ -40,7 +40,8 @@ export function StageList({ state, history, perform, slot }: Props) {
     }
     seen.current = steps;
     const current = list.find((s) => s.status === 'current');
-    if (current) document.getElementById(headingId(current.id))?.focus();
+    // At the end there is no current stage; the proof check comes next.
+    document.getElementById(current ? headingId(current.id) : 'check-heading')?.focus();
   });
 
   const take = async (c: Choice) => {
