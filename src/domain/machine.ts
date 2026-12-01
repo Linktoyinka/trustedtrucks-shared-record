@@ -100,8 +100,10 @@ export function blockedBy(action: ActionId, s: ShipmentState): ConditionId[] {
   return unmet(REQUIRES[action], s);
 }
 
+const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+
 export function describeUnmet(ids: readonly ConditionId[]): string {
-  return `Waiting for: ${ids.map((id) => CONDITIONS[id].label.toLowerCase()).join('; ')}.`;
+  return `Waiting for: ${ids.map((id) => lowerFirst(CONDITIONS[id].label)).join('; ')}.`;
 }
 
 /**
