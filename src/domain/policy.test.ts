@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ACTION_IDS, ACTIONS, FIELD_IDS, FIELDS, mayPerform, visibility } from './policy';
+import {
+  ACTION_IDS,
+  ACTIONS,
+  EVENT_ACCESS,
+  FIELD_IDS,
+  FIELDS,
+  eventVisibility,
+  mayPerform,
+  visibility,
+} from './policy';
 import { ROLE_IDS } from './roles';
 import type { ShipmentState } from './state';
 import { INITIAL_STATE } from './state';
@@ -112,5 +121,27 @@ describe('action authority', () => {
   it('does not let the carrier accept its own delivery', () => {
     expect(mayPerform('driver', 'acceptDelivery')).toBe(false);
     expect(mayPerform('dispatcher', 'acceptDelivery')).toBe(false);
+  });
+});
+
+describe('audit event visibility', () => {
+  it('gives every event type a rule with a reason for every capacity', () => {
+    for (const type of Object.keys(EVENT_ACCESS) as (keyof typeof EVENT_ACCESS)[]) {
+      for (const role of ROLE_IDS) {
+        expect(eventVisibility(type, role, INITIAL_STATE).reason.length).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  it('opens finance events to the factoring partner only once invoiced', () => {
+    expect(eventVisibility('finance', 'factor', INITIAL_STATE).visible).toBe(false);
+    expect(eventVisibility('finance', 'factor', invoiced).visible).toBe(true);
+    expect(eventVisibility('movement', 'factor', invoiced).visible).toBe(false);
+  });
+
+  it('keeps commercial events from the driver and customs', () => {
+    expect(eventVisibility('finance', 'driver', INITIAL_STATE).visible).toBe(false);
+    expect(eventVisibility('decision', 'customs', INITIAL_STATE).visible).toBe(false);
+    expect(eventVisibility('customs', 'customs', INITIAL_STATE).visible).toBe(true);
   });
 });
