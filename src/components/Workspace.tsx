@@ -42,7 +42,7 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
           />
         </div>
         <div className={styles.flow}>
-          <StageList state={state} steps={store.history.length} perform={perform} />
+          <StageList state={state} history={store.history} perform={perform} />
           <button type="button" className={styles.reset} onClick={reset}>
             Start again
           </button>
