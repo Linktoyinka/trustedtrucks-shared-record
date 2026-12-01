@@ -38,6 +38,7 @@
 
 .group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   padding: 1.1rem 0 0.4rem;
   border-bottom: 1px solid var(--line);
@@ -94,7 +95,6 @@
   font-size: 0.95rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
-  animation: reveal 0.45s var(--ease);
 }
 
 .pending {
@@ -109,7 +109,6 @@
   border-radius: 3px;
   background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px);
   opacity: 0.55;
-  animation: reveal 0.45s var(--ease);
 }
 
 .why {
@@ -158,6 +157,12 @@
 
 .row:not([data-visible]) .reason {
   border-left-color: var(--ink);
+}
+
+/* Animate only after the capacity changes, never on first paint. */
+.record[data-switched] .text,
+.record[data-switched] .redacted {
+  animation: reveal 0.45s var(--ease);
 }
 
 @keyframes reveal {

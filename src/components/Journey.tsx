@@ -41,9 +41,7 @@ export function Journey({ state }: { state: ShipmentState }) {
               {SHIPMENT.origin.country} · {SHIPMENT.origin.coords}
             </span>
           </p>
-          <p className={styles.line} aria-label={`${SHIPMENT.distanceKm} km by road`}>
-            <span aria-hidden="true">{SHIPMENT.distanceKm} km · FTL road</span>
-          </p>
+          <p className={styles.line}>{SHIPMENT.distanceKm} km · FTL road</p>
           <p className={styles.place}>
             <span className={styles.city}>{SHIPMENT.destination.city}</span>
             <span className={styles.coords}>

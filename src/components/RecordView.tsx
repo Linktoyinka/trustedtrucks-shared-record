@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FieldId } from '@/domain/policy';
 import { FIELD_GROUPS, FIELD_IDS, FIELDS, GROUP_LABEL, visibility } from '@/domain/policy';
 import type { RoleId } from '@/domain/roles';
@@ -21,9 +21,18 @@ const BAR_WIDTH = ['62%', '48%', '71%', '55%', '66%', '40%'];
 export function RecordView({ role, state }: Props) {
   const [explainAll, setExplainAll] = useState(false);
   const switchId = useId();
+  const firstRole = useRef(role);
+  const [switched, setSwitched] = useState(false);
+  useEffect(() => {
+    if (role !== firstRole.current) setSwitched(true);
+  }, [role]);
 
   return (
-    <section className={styles.record} aria-labelledby="record-heading">
+    <section
+      className={styles.record}
+      aria-labelledby="record-heading"
+      data-switched={switched || undefined}
+    >
       <header className={styles.head}>
         <h2 id="record-heading" className={styles.title}>
           Shipment record
