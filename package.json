@@ -9,7 +9,9 @@
   "scripts": {
     "dev": "next dev -p 4630",
     "build": "next build",
-    "start": "serve out -l 4630"
+    "start": "serve out -l 4630",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "next": "^15.5.29",
@@ -17,10 +19,16 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^20.19.43",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
     "serve": "^14.2.8",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   }
 }
