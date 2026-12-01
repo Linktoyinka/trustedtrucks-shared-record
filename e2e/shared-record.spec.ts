@@ -29,12 +29,14 @@ test('see redaction, act from the stage list, and verify the audit chain', async
   await expect(latest).toContainText('Pickup confirmed at ECT Delta');
   await expect(latest).toContainText('Piotr Nowak · Carrier driver · PT-2');
 
-  // Verify the chain, then catch a local edit.
-  await page.getByRole('button', { name: /Verify chain/ }).click();
-  await expect(page.getByText(/Chain intact: 4 of 4 fingerprints/)).toBeVisible();
-  await page.getByRole('button', { name: 'Edit event 1 in this browser' }).click();
-  await page.getByRole('button', { name: /Verify chain/ }).click();
-  await expect(page.getByText(/Chain broken at event 1/)).toBeVisible();
+  // Verify the chain from the end of the stage list, then catch a local edit.
+  const result = page.locator('#check-heading ~ p[role="status"]');
+  await page.getByRole('button', { name: 'Verify the chain' }).click();
+  await expect(result).toContainText('Chain intact: 4 of 4 fingerprints');
+  await page.getByRole('button', { name: 'Tamper with event 1' }).click();
+  await page.getByRole('button', { name: 'Verify the chain' }).click();
+  await expect(result).toContainText('Chain broken at event 1');
+  await expect(page.locator('#event-1')).toContainText('Fingerprint mismatch');
 });
 
 test('has no sideways scroll and a clean console', async ({ page }) => {
@@ -43,7 +45,9 @@ test('has no sideways scroll and a clean console', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(page.getByRole('heading', { name: 'Who sees what. Who does what.' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Reference: who sees what, who does what' }),
+  ).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

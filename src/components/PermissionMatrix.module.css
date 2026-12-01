@@ -4,20 +4,6 @@
   border-top: 1px solid var(--ink);
 }
 
-.eyebrow {
-  margin: 0 0 0.6rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.eyebrow span {
-  color: var(--violet);
-  font-weight: 700;
-}
-
 .title {
   margin: 0;
   font-size: clamp(1.6rem, 3.5vw, 2.4rem);

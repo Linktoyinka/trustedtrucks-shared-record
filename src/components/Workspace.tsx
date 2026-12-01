@@ -5,15 +5,17 @@ import type { AuditEvent } from '@/domain/chain';
 import { changesFor, highlighted } from '@/domain/changes';
 import { FIELD_IDS, visibility } from '@/domain/policy';
 import type { RoleId } from '@/domain/roles';
-import { STAGE_OF } from '@/domain/stages';
+import { STAGE_OF, complete } from '@/domain/stages';
 import type { ShipmentState } from '@/domain/state';
 import { AuditTimeline } from './AuditTimeline';
 import { Intro } from './Intro';
 import { PermissionMatrix } from './PermissionMatrix';
+import { ProofCheck } from './ProofCheck';
 import { RecordView } from './RecordView';
 import { SeeItAs, tabId } from './SeeItAs';
 import { StageList } from './StageList';
 import { StepFeedback } from './StepFeedback';
+import { useChainCheck } from './useChainCheck';
 import { useShipment } from './useShipment';
 import styles from './Workspace.module.css';
 
@@ -28,6 +30,13 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
   const highlight = lastStep
     ? highlighted(changesFor(viewer, lastStep.before, lastStep.after))
     : [];
+
+  const check = useChainCheck(store.chain);
+  const { clear } = check;
+  const restart = useCallback(() => {
+    clear();
+    reset();
+  }, [clear, reset]);
 
   const onView = useCallback(
     (next: RoleId) => view(next, visibleSummary(next, state)),
@@ -58,9 +67,16 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
               ) : null
             }
           />
-          <button type="button" className={styles.reset} onClick={reset}>
-            Start again
-          </button>
+          <ProofCheck
+            done={complete(state)}
+            count={store.chain.length}
+            tampered={check.tampered}
+            checking={check.checking}
+            result={check.result}
+            onVerify={() => void check.verify()}
+            onTamper={check.toggleTamper}
+            onRestart={restart}
+          />
         </div>
         <div
           id="record-panel"
@@ -77,14 +93,15 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
         </div>
       </div>
 
-      <PermissionMatrix role={viewer} state={state} />
-
       <AuditTimeline
         role={viewer}
         state={state}
-        chain={store.chain}
+        chain={check.shown}
         lastSeq={lastStep?.event.seq ?? null}
+        result={check.result}
       />
+
+      <PermissionMatrix role={viewer} state={state} />
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="announcer">
         {store.announcement}
