@@ -1,4 +1,3 @@
-import { SHIPMENT } from '@/domain/shipment';
 import type { ShipmentState } from '@/domain/state';
 import { settlementHold } from '@/domain/state';
 import { Icon } from './Icon';
@@ -29,28 +28,9 @@ export function Journey({ state }: { state: ShipmentState }) {
 
   return (
     <section className={styles.journey} aria-labelledby="journey-heading">
-      <div className={styles.route}>
-        <h2 id="journey-heading" className={styles.ref}>
-          <span className="sr-only">Shipment </span>
-          {SHIPMENT.reference.replace('/', ' / ')}
-        </h2>
-        <div className={styles.legs}>
-          <p className={styles.place}>
-            <span className={styles.city}>{SHIPMENT.origin.city}</span>
-            <span className={styles.coords}>
-              {SHIPMENT.origin.country} · {SHIPMENT.origin.coords}
-            </span>
-          </p>
-          <p className={styles.line}>{SHIPMENT.distanceKm} km · FTL road</p>
-          <p className={styles.place}>
-            <span className={styles.city}>{SHIPMENT.destination.city}</span>
-            <span className={styles.coords}>
-              {SHIPMENT.destination.country} · {SHIPMENT.destination.coords}
-            </span>
-          </p>
-        </div>
-      </div>
-
+      <h2 id="journey-heading" className="sr-only">
+        Progress of the shipment
+      </h2>
       <ol className={styles.steps} aria-label="Milestones">
         {steps.map((m, i) => (
           <li

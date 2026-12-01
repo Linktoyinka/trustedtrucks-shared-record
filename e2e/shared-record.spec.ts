@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('switch capacity, see redaction, act, and verify the audit chain', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/One shipment.\s*Every side./);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('One shipment, five companies.');
   await expect(page.getByText('ILLUSTRATIVE / NOT LIVE DATA', { exact: false })).toBeVisible();
 
   // As the shipper, the subcontract rate is redacted with a reason.
