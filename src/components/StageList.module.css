@@ -225,3 +225,114 @@
 .link:hover:not(:disabled) {
   color: var(--ink);
 }
+
+.outline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.97rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.outline:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.outline:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.branch {
+  margin-top: 1rem;
+}
+
+.branchLead {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.branch .branchLead {
+  margin-top: 0;
+}
+
+.branch .choice {
+  margin-top: 0.6rem;
+}
+
+.branch .choice + .choice {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.hold {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin: 0 0 1.25rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius);
+  background: var(--amber-soft);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.hold svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+/* The dispute stages hang off the main line. */
+.stage[data-branch] .mark {
+  border-style: dashed;
+}
+
+.stage[data-branch][data-status='done'] .mark,
+.stage[data-branch][data-status='current'] .mark {
+  border-style: solid;
+  border-color: var(--ink);
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.evidence {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.evidence li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+}
+
+.evTier {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.evMeta {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
