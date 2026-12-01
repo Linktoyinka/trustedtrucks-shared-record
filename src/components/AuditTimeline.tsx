@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import type { AuditEvent, ChainCheck } from '@/domain/chain';
-import { shortFingerprint, verifyChain } from '@/domain/chain';
+import { shortFingerprint } from '@/domain/chain';
 import type { EventType } from '@/domain/machine';
 import { EVENT_TYPE_LABEL, EVENT_TYPES } from '@/domain/machine';
 import { eventVisibility } from '@/domain/policy';
@@ -11,6 +11,7 @@ import { ROLE_IDS, ROLES } from '@/domain/roles';
 import type { ShipmentState } from '@/domain/state';
 import { formatStamp } from '@/lib/time';
 import { Icon } from './Icon';
+import { chainMessage } from './ProofCheck';
 import styles from './AuditTimeline.module.css';
 
 interface Props {
@@ -18,54 +19,28 @@ interface Props {
   state: ShipmentState;
   chain: AuditEvent[];
   lastSeq: number | null;
+  /** The latest verification of this chain, if it still applies. */
+  result: ChainCheck | null;
 }
 
-/** The local edit used to show what verification catches. Never hashed. */
-const TAMPER = { seq: 1, from: '€1,486.20', to: '€1,186.20' };
-
-export function tamper(chain: AuditEvent[]): AuditEvent[] {
-  return chain.map((e) =>
-    e.seq === TAMPER.seq ? { ...e, summary: e.summary.replace(TAMPER.from, TAMPER.to) } : e,
-  );
-}
-
-export function AuditTimeline({ role, state, chain, lastSeq }: Props) {
+export function AuditTimeline({ role, state, chain, lastSeq, result }: Props) {
   const [actor, setActor] = useState<RoleId | 'all'>('all');
   const [type, setType] = useState<EventType | 'all'>('all');
-  const [tampered, setTampered] = useState(false);
-  const [check, setCheck] = useState<{ key: string; result: ChainCheck } | null>(null);
-  const [checking, setChecking] = useState(false);
   const id = useId();
 
-  const shown = useMemo(() => (tampered ? tamper(chain) : chain), [chain, tampered]);
-  const checkKey = `${chain.length}-${tampered}`;
-  const result = check?.key === checkKey ? check.result : null;
-
-  const events = shown
+  const events = chain
     .filter((e) => (actor === 'all' || e.actor === actor) && (type === 'all' || e.type === type))
     .slice()
     .reverse();
 
-  const verify = async () => {
-    setChecking(true);
-    const r = await verifyChain(shown);
-    setCheck({ key: checkKey, result: r });
-    setChecking(false);
-  };
-
   return (
     <section className={styles.audit} aria-labelledby="audit-heading">
-      <p className={styles.eyebrow}>
-        <span>03</span> / Audit trail
-      </p>
       <h2 id="audit-heading" className={styles.title}>
-        Context after every action.
+        Proof: the audit trail
       </h2>
       <p className={styles.lede}>
-        Each event records who acted, in which capacity and when. Its fingerprint is a SHA-256 of
-        the event and the previous fingerprint, so the events form a chain. Summaries follow the
-        same policy as the record; fingerprints are never withheld, so any capacity can verify the
-        whole chain. Computed in this browser, not anchored anywhere.
+        Every step adds an event saying who acted, in which capacity and when, sealed with a
+        fingerprint that covers the event before it.
       </p>
 
       <div className={styles.controls}>
@@ -99,45 +74,14 @@ export function AuditTimeline({ role, state, chain, lastSeq }: Props) {
             ))}
           </select>
         </div>
-        <div className={styles.verifyBox}>
-          <button
-            type="button"
-            className={styles.verify}
-            onClick={() => void verify()}
-            disabled={checking}
-          >
-            <Icon name="shield" /> Verify chain
-          </button>
-          <button
-            type="button"
-            className={styles.tamper}
-            aria-pressed={tampered}
-            onClick={() => setTampered((t) => !t)}
-          >
-            {tampered ? 'Undo the edit to event 1' : 'Edit event 1 in this browser'}
-          </button>
-        </div>
       </div>
 
-      <p className={styles.result} role="status" data-intact={result?.intact}>
-        {result === null ? (
-          <span className={styles.idle}>
-            {chain.length} events on the chain. Not verified since the last change.
-          </span>
-        ) : result.intact ? (
-          <>
-            <Icon name="shield" /> Chain intact: {result.count} of {result.count} fingerprints
-            recomputed and matched.
-          </>
-        ) : (
-          <>
-            <Icon name="broken" /> Chain broken at event {result.brokenAt}:{' '}
-            {result.reason === 'content'
-              ? 'its content no longer matches its fingerprint.'
-              : 'it no longer links to the fingerprint before it.'}{' '}
-            Every later fingerprint depends on it.
-          </>
-        )}
+      <p className={styles.result} data-intact={result?.intact}>
+        {result !== null && <Icon name={result.intact ? 'shield' : 'broken'} />}
+        <span className={result === null ? styles.idle : undefined}>
+          {chainMessage(result, chain.length)}{' '}
+          <a href="#check-heading">Verify it or tamper with it</a>
+        </span>
       </p>
 
       <p className={styles.count}>
