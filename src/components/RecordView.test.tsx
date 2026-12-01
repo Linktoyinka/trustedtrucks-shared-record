@@ -66,3 +66,15 @@ describe('RecordView redaction', () => {
     expect(within(row('Invoice')).getByText(/INV-SW-26-3318/)).toBeInTheDocument();
   });
 });
+
+describe('RecordView highlight', () => {
+  it('marks the fields the last step opened or changed, for screen readers too', () => {
+    render(
+      <RecordView role="shipper" state={INITIAL_STATE} highlight={['eta']} highlightKey={4} />,
+    );
+    const eta = screen.getByText(/Estimated arrival/, { selector: 'dt' }).parentElement!;
+    expect(eta).toHaveAttribute('data-changed');
+    expect(eta).toHaveTextContent('Estimated arrival, changed by the last step');
+    expect(row('Goods')).not.toHaveAttribute('data-changed');
+  });
+});

@@ -13,12 +13,16 @@ import styles from './RecordView.module.css';
 interface Props {
   role: RoleId;
   state: ShipmentState;
+  /** Fields the last step opened or changed for this party. */
+  highlight?: readonly FieldId[];
+  /** Changes with every step, so a highlight plays again. */
+  highlightKey?: number;
 }
 
 /** Bar widths for redactions, fixed per field so the length of a hidden value never leaks. */
 const BAR_WIDTH = ['62%', '48%', '71%', '55%', '66%', '40%'];
 
-export function RecordView({ role, state }: Props) {
+export function RecordView({ role, state, highlight = [], highlightKey = 0 }: Props) {
   const [explainAll, setExplainAll] = useState(false);
   const switchId = useId();
   const firstRole = useRef(role);
@@ -54,7 +58,8 @@ export function RecordView({ role, state }: Props) {
           <dl className={styles.fields}>
             {FIELD_IDS.filter((f) => FIELDS[f].group === group).map((f) => (
               <FieldRow
-                key={f}
+                key={highlight.includes(f) ? `${f}-${highlightKey}` : f}
+                changed={highlight.includes(f)}
                 field={f}
                 role={role}
                 state={state}
@@ -75,9 +80,10 @@ interface RowProps {
   state: ShipmentState;
   forceOpen: boolean;
   barWidth: string;
+  changed?: boolean;
 }
 
-export function FieldRow({ field, role, state, forceOpen, barWidth }: RowProps) {
+export function FieldRow({ field, role, state, forceOpen, barWidth, changed }: RowProps) {
   const [open, setOpen] = useState(false);
   const reasonId = useId();
   const { label } = FIELDS[field];
@@ -87,8 +93,15 @@ export function FieldRow({ field, role, state, forceOpen, barWidth }: RowProps) 
   const who = ROLES[role].role;
 
   return (
-    <div className={styles.row} data-visible={v.visible || undefined}>
-      <dt className={styles.label}>{label}</dt>
+    <div
+      className={styles.row}
+      data-visible={v.visible || undefined}
+      data-changed={changed || undefined}
+    >
+      <dt className={styles.label}>
+        {label}
+        {changed && <span className="sr-only">, changed by the last step</span>}
+      </dt>
       <dd className={styles.value}>
         {v.visible ? (
           value === null ? (

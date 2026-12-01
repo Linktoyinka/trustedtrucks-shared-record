@@ -2,8 +2,10 @@
 
 import { useCallback } from 'react';
 import type { AuditEvent } from '@/domain/chain';
+import { changesFor, highlighted } from '@/domain/changes';
 import { FIELD_IDS, visibility } from '@/domain/policy';
 import type { RoleId } from '@/domain/roles';
+import { STAGE_OF } from '@/domain/stages';
 import type { ShipmentState } from '@/domain/state';
 import { AuditTimeline } from './AuditTimeline';
 import { Intro } from './Intro';
@@ -11,6 +13,7 @@ import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
 import { SeeItAs, tabId } from './SeeItAs';
 import { StageList } from './StageList';
+import { StepFeedback } from './StepFeedback';
 import { useShipment } from './useShipment';
 import styles from './Workspace.module.css';
 
@@ -21,7 +24,10 @@ export function visibleSummary(role: RoleId, state: ShipmentState): string {
 
 export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
   const { store, view, perform, reset } = useShipment(seedChain);
-  const { viewer, state } = store;
+  const { viewer, state, lastStep } = store;
+  const highlight = lastStep
+    ? highlighted(changesFor(viewer, lastStep.before, lastStep.after))
+    : [];
 
   const onView = useCallback(
     (next: RoleId) => view(next, visibleSummary(next, state)),
@@ -42,7 +48,16 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
           />
         </div>
         <div className={styles.flow}>
-          <StageList state={state} history={store.history} perform={perform} />
+          <StageList
+            state={state}
+            history={store.history}
+            perform={perform}
+            slot={(stage) =>
+              lastStep && STAGE_OF[lastStep.action] === stage.id ? (
+                <StepFeedback step={lastStep} viewer={viewer} />
+              ) : null
+            }
+          />
           <button type="button" className={styles.reset} onClick={reset}>
             Start again
           </button>
@@ -53,7 +68,12 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
           aria-labelledby={tabId(viewer)}
           className={styles.record}
         >
-          <RecordView role={viewer} state={state} />
+          <RecordView
+            role={viewer}
+            state={state}
+            highlight={highlight}
+            highlightKey={lastStep?.event.seq ?? 0}
+          />
         </div>
       </div>
 
@@ -63,7 +83,7 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
         role={viewer}
         state={state}
         chain={store.chain}
-        lastSeq={store.lastStep?.event.seq ?? null}
+        lastSeq={lastStep?.event.seq ?? null}
       />
 
       <p className="sr-only" role="status" aria-live="polite" data-testid="announcer">
