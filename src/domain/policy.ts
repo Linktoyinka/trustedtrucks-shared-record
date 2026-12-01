@@ -1,5 +1,6 @@
 import type { ConditionId } from './conditions';
 import { holds } from './conditions';
+import type { EventType } from './machine';
 import type { RoleId } from './roles';
 import type { ShipmentState } from './state';
 
@@ -323,7 +324,10 @@ export interface Visibility {
 
 /** Can this acting capacity see this field in this state, and why. */
 export function visibility(field: FieldId, role: RoleId, state: ShipmentState): Visibility {
-  const rule: Access = FIELDS[field].access[role];
+  return resolve(FIELDS[field].access[role], state);
+}
+
+function resolve(rule: Access, state: ShipmentState): Visibility {
   if (rule.see === 'once') {
     return holds(rule.when, state)
       ? { visible: true, reason: rule.because, conditional: rule.when }
@@ -420,3 +424,63 @@ export const ACTIONS: Record<ActionId, ActionRule> = {
 
 export const mayPerform = (role: RoleId, action: ActionId): boolean =>
   ACTIONS[action].actors.includes(role);
+
+/* Audit events: whose summaries each capacity may read. Every capacity can
+   still verify the whole chain, because fingerprints are never withheld. */
+
+export const EVENT_ACCESS: Record<EventType, Record<RoleId, Access>> = {
+  movement: {
+    shipper: yes('Journey events of your shipment.'),
+    dispatcher: yes('You manage the transport.'),
+    driver: yes('Your own journey.'),
+    factor: no('Journey events are outside the factoring purpose.'),
+    customs: yes('Movement determines when the goods are presented.'),
+  },
+  customs: {
+    shipper: yes('Customs status of your goods.'),
+    dispatcher: yes('Your organisation is principal of the transit.'),
+    driver: yes('You present the goods.'),
+    factor: no('Customs events are outside the factoring purpose.'),
+    customs: yes('The procedure you handle.'),
+  },
+  document: {
+    shipper: yes('Documents of your shipment.'),
+    dispatcher: yes('Documents under your order.'),
+    driver: yes('You produce the transport documents.'),
+    factor: onceInvoiced('Delivery evidence behind the invoice is in scope.'),
+    customs: no('Commercial documents are outside the customs purpose.'),
+  },
+  decision: {
+    shipper: yes('Decisions under your agreement.'),
+    dispatcher: yes('Decisions under your order.'),
+    driver: no(DRIVER_NO_COMMERCIALS),
+    factor: onceInvoiced('Acceptance and agreement behind the invoice are in scope.'),
+    customs: no('Commercial decisions are outside the customs purpose.'),
+  },
+  finance: {
+    shipper: yes('Your payment obligation.'),
+    dispatcher: yes('Your organisation’s receivable.'),
+    driver: no(DRIVER_NO_COMMERCIALS),
+    factor: onceInvoiced('The receivable you finance.'),
+    customs: no('Freight finance is outside the customs purpose.'),
+  },
+  dispute: {
+    shipper: yes('You are a party to the dispute.'),
+    dispatcher: yes('Your organisation is a party to the dispute.'),
+    driver: yes('You may be asked to contribute evidence.'),
+    factor: onceInvoiced('A dispute affects the receivable you finance.'),
+    customs: no('Commercial disputes are outside the customs purpose.'),
+  },
+  note: {
+    shipper: yes('Journey context for the contract party.'),
+    dispatcher: yes('You manage the plan.'),
+    driver: yes('Your own notes and the dispatcher’s.'),
+    factor: no('Journey notes are outside the factoring purpose.'),
+    customs: yes('Delays change when the goods are presented.'),
+  },
+};
+
+/** Can this capacity read the summary of an event of this type, and why. */
+export function eventVisibility(type: EventType, role: RoleId, state: ShipmentState): Visibility {
+  return resolve(EVENT_ACCESS[type][role], state);
+}

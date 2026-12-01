@@ -21,7 +21,7 @@ describe('Workspace', () => {
     expect(
       screen.getByText(/15 of 23 fields visible/, { selector: 'p:not([role])' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByTestId('announcer')).toHaveTextContent(
       'Acting as Carrier driver, Maasdelta Transport B.V., PT-2.',
     );
   });
@@ -39,7 +39,9 @@ describe('Workspace', () => {
     await user.click(screen.getByRole('button', { name: /Confirm pickup/ }));
 
     expect(
-      await screen.findByText(/Pickup confirmed at ECT Delta/, { selector: '[role=status]' }),
+      await screen.findByText(/Pickup confirmed at ECT Delta/, {
+        selector: '[data-testid=announcer]',
+      }),
     ).toBeInTheDocument();
     expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Arrived');
     expect(screen.getByRole('button', { name: /Report arrival/ })).toBeInTheDocument();

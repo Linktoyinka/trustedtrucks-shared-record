@@ -6,6 +6,7 @@ import { FIELD_IDS, visibility } from '@/domain/policy';
 import type { RoleId } from '@/domain/roles';
 import type { ShipmentState } from '@/domain/state';
 import { ActionPanel } from './ActionPanel';
+import { AuditTimeline } from './AuditTimeline';
 import { Journey } from './Journey';
 import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
@@ -64,7 +65,9 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
 
       <PermissionMatrix role={role} state={state} />
 
-      <p className="sr-only" role="status" aria-live="polite">
+      <AuditTimeline role={role} state={state} chain={store.chain} lastSeq={store.lastSeq} />
+
+      <p className="sr-only" role="status" aria-live="polite" data-testid="announcer">
         {store.announcement}
       </p>
     </>
