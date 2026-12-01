@@ -53,6 +53,7 @@ export interface ShipmentState {
   delays: DelayNote[];
   evidence: Evidence[];
   pod: StoredDocument | null;
+  collectedAt: string | null;
   acceptedAt: string | null;
   invoiceDue: string | null;
   disputeReason: string | null;
@@ -69,6 +70,7 @@ export const INITIAL_STATE: ShipmentState = {
   delays: [],
   evidence: [],
   pod: null,
+  collectedAt: null,
   acceptedAt: null,
   invoiceDue: null,
   disputeReason: null,
