@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('switch capacity, see redaction, act, and verify the audit chain', async ({ page }) => {
+test('see redaction, act from the stage list, and verify the audit chain', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('One shipment, five companies.');
   await expect(page.getByText('ILLUSTRATIVE / NOT LIVE DATA', { exact: false })).toBeVisible();
@@ -12,13 +12,10 @@ test('switch capacity, see redaction, act, and verify the audit chain', async ({
     page.getByText(/Withheld because: Belongs to the forwarder–carrier agreement/),
   ).toBeVisible();
 
-  // The shipper cannot confirm pickup; the panel says who can.
-  await expect(page.getByRole('button', { name: /Confirm pickup/ })).toHaveCount(0);
-
-  // Switch to the driver: the subcontract rate stays withheld, but pickup is now allowed.
-  await page.getByRole('radio', { name: /Carrier driver/ }).check();
-  await expect(page.getByText(/15 of 23 fields visible/).first()).toBeVisible();
-  await page.getByRole('button', { name: /Confirm pickup/ }).click();
+  // The next step is the first thing in the stage list, and its button names the capacity.
+  await expect(page.locator('li[aria-current="step"]')).toContainText('Pickup in Rotterdam');
+  await page.getByRole('button', { name: 'Carrier driver: Confirm pickup' }).click();
+  await expect(page.locator('li[aria-current="step"]')).toContainText('Arrival in Berlin');
 
   // The action lands in the audit trail with the driver's capacity.
   const latest = page.locator('#audit-heading ~ ol > li').first();
