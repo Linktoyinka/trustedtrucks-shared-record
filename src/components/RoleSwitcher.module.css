@@ -30,6 +30,12 @@
   align-content: start;
 }
 
+@media (min-width: 1024px) {
+  .options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .legend {
   font-family: var(--mono);
   font-size: 0.75rem;
