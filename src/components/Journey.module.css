@@ -44,6 +44,10 @@
     grid-column: 1 / -1;
     order: 3;
   }
+
+  .legs .coords {
+    font-size: 0.7rem;
+  }
 }
 
 .place {
