@@ -2,6 +2,8 @@
 
 A working concept for TrustedTrucks: one road shipment, TT/00241 from Rotterdam to Berlin, seen from five acting capacities on the same shared record. Switch between the shipper, the forwarder's dispatcher, the carrier's driver, a factoring partner and a customs broker, and the record, the actions and the audit trail change with the capacity.
 
+Live: https://trustedtrucks-shared-record-concept.vercel.app
+
 All data is sample data. Concept by Abdullahi Afolabi. Not affiliated with TrustedTrucks or Konfidio.
 
 ## What you can do
@@ -55,4 +57,4 @@ GitHub Actions runs all of these on every push and pull request; the end-to-end 
 
 ## Deploy
 
-`vercel.json` sends `X-Robots-Tag: noindex` on every path and the page carries a robots `noindex` meta tag. Deploy the folder as a Next.js project; the build is a static export.
+`vercel.json` sends `X-Robots-Tag: noindex` on every path and the page carries a robots `noindex` meta tag. Deploy the folder as a Next.js project; the build is a static export. The live copy runs on Vercel at https://trustedtrucks-shared-record-concept.vercel.app.
