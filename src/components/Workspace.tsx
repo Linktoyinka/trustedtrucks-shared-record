@@ -7,6 +7,7 @@ import type { RoleId } from '@/domain/roles';
 import type { ShipmentState } from '@/domain/state';
 import { ActionPanel } from './ActionPanel';
 import { AuditTimeline } from './AuditTimeline';
+import { CaseState, NextActions } from './CaseState';
 import { Journey } from './Journey';
 import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
@@ -56,7 +57,9 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
       <div className={styles.main}>
         <RecordView role={role} state={state} />
         <aside className={styles.side}>
+          <CaseState state={state} />
           <ActionPanel role={role} state={state} perform={perform} />
+          <NextActions state={state} role={role} onSwitch={onSwitch} />
           <button type="button" className={styles.reset} onClick={reset}>
             Reset the scenario
           </button>
