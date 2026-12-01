@@ -3,6 +3,7 @@
 import { useCallback, useReducer, useRef } from 'react';
 import type { AuditEvent } from '@/domain/chain';
 import { appendEvent } from '@/domain/chain';
+import { changesFor, describeChanges } from '@/domain/changes';
 import { eligibility } from '@/domain/eligibility';
 import type { Command } from '@/domain/machine';
 import { transition } from '@/domain/machine';
@@ -115,6 +116,8 @@ export function useShipment(seedChain: AuditEvent[], initialViewer: RoleId = 'sh
         summary: t.summary,
       });
       const event = next[next.length - 1]!;
+      const viewer = latest.current.viewer;
+      const change = describeChanges(viewer, changesFor(viewer, state, t.state));
       latest.current = {
         ...latest.current,
         state: t.state,
@@ -125,7 +128,7 @@ export function useShipment(seedChain: AuditEvent[], initialViewer: RoleId = 'sh
         type: 'applied',
         step: { action: cmd.type, actor, before: state, after: t.state, event },
         chain: next,
-        announcement: `${t.summary} Event ${event.seq} recorded for ${r.role}, ${r.person}.`,
+        announcement: `${t.summary} Event ${event.seq} recorded for ${r.role}, ${r.person}. ${change}`,
       });
     };
     queue.current = queue.current.then(run, run);

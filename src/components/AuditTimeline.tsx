@@ -152,6 +152,7 @@ export function AuditTimeline({ role, state, chain, lastSeq }: Props) {
           return (
             <li
               key={e.seq}
+              id={`event-${e.seq}`}
               className={styles.event}
               data-new={e.seq === lastSeq || undefined}
               data-broken={broken || undefined}
