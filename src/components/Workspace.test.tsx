@@ -12,7 +12,7 @@ beforeAll(async () => {
 });
 
 describe('Workspace', () => {
-  it('re-renders the record when the acting capacity changes', async () => {
+  it('changes what the record shows when the viewer changes, without changing the next step', async () => {
     const user = userEvent.setup();
     render(<Workspace seedChain={seed} />);
     expect(screen.getByText(/21 of 23 fields visible/)).toBeInTheDocument();
@@ -21,29 +21,41 @@ describe('Workspace', () => {
     expect(
       screen.getByText(/15 of 23 fields visible/, { selector: 'p:not([role])' }),
     ).toBeInTheDocument();
-    expect(screen.getByTestId('announcer')).toHaveTextContent(
-      'Acting as Carrier driver, Maasdelta Transport B.V., PT-2.',
-    );
+    expect(screen.getByTestId('announcer')).toHaveTextContent('Viewing as Carrier driver.');
+    expect(screen.getByRole('button', { name: 'Carrier driver: Confirm pickup' })).toBeEnabled();
   });
 
-  it('explains a disallowed action and runs an allowed one', async () => {
+  it('runs a step from the stage list in the named capacity and records it', async () => {
     const user = userEvent.setup();
     render(<Workspace seedChain={seed} />);
 
-    expect(screen.queryByRole('button', { name: /Confirm pickup/ })).not.toBeInTheDocument();
-    expect(
-      screen.getByText(/Only Carrier driver \(PT-2\)\. The driver signs the CMR/),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('radio', { name: /Carrier driver/ }));
-    await user.click(screen.getByRole('button', { name: /Confirm pickup/ }));
+    await user.click(screen.getByRole('button', { name: 'Carrier driver: Confirm pickup' }));
 
     expect(
-      await screen.findByText(/Pickup confirmed at ECT Delta/, {
-        selector: '[data-testid=announcer]',
-      }),
+      await screen.findByText(
+        /Pickup confirmed at ECT Delta.*Event 4 recorded for Carrier driver/,
+        {
+          selector: '[data-testid=announcer]',
+        },
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent('Arrived');
-    expect(screen.getByRole('button', { name: /Report arrival/ })).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
+      'Arrival in Berlin',
+    );
+    expect(
+      screen.getByRole('button', { name: 'Carrier driver: Report arrival' }),
+    ).toBeInTheDocument();
+  });
+
+  it('starts again from the confirmed order', async () => {
+    const user = userEvent.setup();
+    render(<Workspace seedChain={seed} />);
+    await user.click(screen.getByRole('button', { name: 'Carrier driver: Confirm pickup' }));
+    await screen.findByRole('button', { name: 'Carrier driver: Report arrival' });
+    await user.click(screen.getByRole('button', { name: 'Start again' }));
+    expect(
+      screen.getByRole('button', { name: 'Carrier driver: Confirm pickup' }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('announcer')).toHaveTextContent('Started again');
   });
 });

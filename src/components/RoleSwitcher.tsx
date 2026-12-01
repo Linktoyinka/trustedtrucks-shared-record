@@ -18,7 +18,7 @@ export function RoleSwitcher({ role, onChange, visibleSummary }: Props) {
       <div className={styles.inner}>
         <fieldset className={styles.options}>
           <legend id="acting-as" className={styles.legend}>
-            Acting as
+            See it as
           </legend>
           {ROLE_IDS.map((id) => {
             const r = ROLES[id];
@@ -26,7 +26,7 @@ export function RoleSwitcher({ role, onChange, visibleSummary }: Props) {
               <label key={id} className={styles.option} data-active={id === role || undefined}>
                 <input
                   type="radio"
-                  name="acting-capacity"
+                  name="viewing-as"
                   value={id}
                   checked={id === role}
                   onChange={() => onChange(id)}

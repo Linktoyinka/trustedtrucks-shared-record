@@ -6,7 +6,7 @@ import { RoleSwitcher } from './RoleSwitcher';
 describe('RoleSwitcher', () => {
   it('offers the five acting capacities as one radio group', () => {
     render(<RoleSwitcher role="shipper" onChange={() => {}} visibleSummary="21 of 23" />);
-    const group = screen.getByRole('group', { name: 'Acting as' });
+    const group = screen.getByRole('group', { name: 'See it as' });
     expect(group).toBeInTheDocument();
     expect(screen.getAllByRole('radio')).toHaveLength(5);
     expect(screen.getByRole('radio', { name: /Shipper/ })).toBeChecked();
