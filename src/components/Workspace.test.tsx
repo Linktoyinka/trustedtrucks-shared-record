@@ -63,4 +63,35 @@ describe('Workspace', () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId('announcer')).toHaveTextContent('Started again');
   });
+
+  it('shows the result in place: the event, and what opened for the party being viewed', async () => {
+    const user = userEvent.setup();
+    render(<Workspace seedChain={seed} />);
+    await user.click(screen.getByRole('tab', { name: /Factoring partner/ }));
+    expect(screen.getByText(/Viewing as the Factoring partner/)).toHaveTextContent(
+      '0 of 23 fields visible.',
+    );
+    for (const name of [
+      'Carrier driver: Confirm pickup',
+      'Carrier driver: Report arrival',
+      'Customs broker: Clear the customs hold',
+      'Carrier driver: Upload the POD',
+      'Shipper: Accept delivery',
+      'Forwarder dispatcher: Raise invoice',
+    ]) {
+      await user.click(await screen.findByRole('button', { name }));
+    }
+    const result = await screen.findByRole('group', { name: 'Result of this step' });
+    expect(result).toHaveTextContent('Event 9 recorded. Jonas Albrecht as Forwarder dispatcher');
+    expect(result).toHaveTextContent('The Factoring partner can now see the shipper, forwarder');
+    expect(screen.getByText(/Viewing as the Factoring partner/)).toHaveTextContent(
+      '7 of 23 fields visible.',
+    );
+    const panel = screen.getByRole('tabpanel');
+    expect(panel.querySelectorAll('[data-changed]')).toHaveLength(7);
+    expect(screen.getByTestId('announcer')).toHaveTextContent(
+      'The Factoring partner can now see the shipper',
+    );
+    expect(document.activeElement).toHaveTextContent('Invoice financed');
+  });
 });
