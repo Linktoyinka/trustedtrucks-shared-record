@@ -7,6 +7,7 @@ import type { RoleId } from '@/domain/roles';
 import type { ShipmentState } from '@/domain/state';
 import { ActionPanel } from './ActionPanel';
 import { Journey } from './Journey';
+import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
 import { RoleSwitcher } from './RoleSwitcher';
 import { useShipment } from './useShipment';
@@ -60,6 +61,8 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
           </button>
         </aside>
       </div>
+
+      <PermissionMatrix role={role} state={state} />
 
       <p className="sr-only" role="status" aria-live="polite">
         {store.announcement}

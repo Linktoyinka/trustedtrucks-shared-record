@@ -1,0 +1,194 @@
+.matrix {
+  min-width: 0;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--ink);
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.eyebrow span {
+  color: var(--violet);
+  font-weight: 700;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.lede {
+  max-width: 40rem;
+  margin: 0.75rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.tableWrap {
+  display: none;
+}
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.75rem 0.6rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--ink);
+  text-align: left;
+  font-weight: 700;
+  vertical-align: bottom;
+}
+
+.tier {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.groupRow th {
+  padding: 1.1rem 0.6rem 0.4rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.table tbody th[scope='row'] {
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+}
+
+.table tbody td {
+  padding: 0.45rem 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.table [data-active] {
+  background: var(--card);
+  box-shadow:
+    inset 1px 0 0 var(--violet),
+    inset -1px 0 0 var(--violet);
+}
+
+.table thead th[data-active] {
+  background: var(--card);
+  color: var(--violet);
+}
+
+.cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  line-height: 1.3;
+}
+
+.cell[data-tone='no'] {
+  color: var(--muted);
+}
+
+.cell[data-tone='cond'] {
+  color: var(--violet-hover);
+  font-weight: 600;
+}
+
+.cell svg {
+  flex: none;
+}
+
+.table thead td {
+  width: 13rem;
+}
+
+.stacked {
+  display: grid;
+  border-top: 1px solid var(--ink);
+}
+
+.stackGroup {
+  border-bottom: 1px solid var(--line);
+}
+
+.count {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.stackTitle {
+  padding: 0.75rem 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.stackTitle::marker {
+  color: var(--violet);
+}
+
+.stackItem {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.stackLabel {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.stackCells {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.86rem;
+}
+
+.stackCells div {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+}
+
+.stackCells div[data-active] {
+  background: var(--card);
+  outline: 1px solid var(--violet);
+}
+
+.stackCells dt {
+  color: var(--muted);
+}
+
+.stackCells dd {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .tableWrap {
+    display: block;
+  }
+
+  .stacked {
+    display: none;
+  }
+}
