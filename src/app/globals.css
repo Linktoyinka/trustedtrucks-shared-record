@@ -1,0 +1,13 @@
+:root {
+  --tt-paper: #f4f2ed;
+  --tt-paper-2: #eae7e0;
+  --tt-ink: #16151b;
+  --tt-violet: #7850ce;
+}
+
+body {
+  margin: 0;
+  background: var(--tt-paper);
+  color: var(--tt-ink);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}

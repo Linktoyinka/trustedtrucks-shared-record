@@ -1,0 +1,26 @@
+{
+  "name": "trustedtrucks-shared-record",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One shipment, every side: a role-scoped shared shipment record concept.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev -p 4630",
+    "build": "next build",
+    "start": "serve out -l 4630"
+  },
+  "dependencies": {
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "serve": "^14.2.8",
+    "typescript": "^5.9.3"
+  }
+}
