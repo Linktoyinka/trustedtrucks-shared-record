@@ -1,87 +1,49 @@
-.intro {
+/* Phones: who you are looking as, then the stages, then the record.
+   Wide screens: the stages on the left, the viewer and record on the right. */
+.work {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem 3rem;
-  align-items: end;
-}
-
-@media (min-width: 900px) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
-  }
-}
-
-.eyebrow {
-  margin: 0 0 0.75rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.eyebrow span {
-  color: var(--violet);
-  font-weight: 700;
-}
-
-.headline {
-  margin: 0;
-  font-size: clamp(2.4rem, 6vw, 4.25rem);
-  font-weight: 800;
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-}
-
-.lede {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem;
+  grid-template-areas:
+    'see'
+    'flow'
+    'record';
+  gap: 2rem;
   align-items: start;
 }
 
-@media (max-width: 1023px) {
-  .side {
-    order: -1;
-  }
-}
-
 @media (min-width: 1024px) {
-  .main {
-    grid-template-columns: minmax(0, 1fr) 22rem;
-    gap: 3rem;
-  }
-
-  .side {
-    position: sticky;
-    top: 1.25rem;
+  .work {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'flow see'
+      'flow record';
+    gap: 2.5rem 3.5rem;
   }
 }
 
-.side {
+.see {
+  grid-area: see;
+  min-width: 0;
+}
+
+.flow {
+  grid-area: flow;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-width: 0;
 }
 
-.reset {
-  justify-self: start;
-  min-height: 2.5rem;
-  padding: 0.4rem 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.88rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+.record {
+  grid-area: record;
+  min-width: 0;
+}
+
+/* On phones the record sits below the stages, well below the fold. */
+@media (max-width: 1023px) {
+  .record {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 2400px;
+  }
 }

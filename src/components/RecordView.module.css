@@ -159,6 +159,25 @@
   border-left-color: var(--ink);
 }
 
+/* Fields the last step opened or changed for this party. */
+.row[data-changed] {
+  margin: 0 -0.5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  border-radius: 0.4rem;
+  animation: changed 2.6s var(--ease) both;
+}
+
+@keyframes changed {
+  0%,
+  35% {
+    background: var(--lav);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
 /* Animate only after the capacity changes, never on first paint. */
 .record[data-switched] .text,
 .record[data-switched] .redacted {
@@ -176,5 +195,10 @@
   .text,
   .redacted {
     animation: none;
+  }
+
+  .row[data-changed] {
+    animation: none;
+    box-shadow: inset 3px 0 0 var(--violet);
   }
 }

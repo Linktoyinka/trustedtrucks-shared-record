@@ -133,15 +133,12 @@ export function PermissionMatrix({ role, state }: { role: RoleId; state: Shipmen
 
   return (
     <section className={styles.matrix} aria-labelledby="matrix-heading">
-      <p className={styles.eyebrow}>
-        <span>02</span> / Permission matrix
-      </p>
       <h2 id="matrix-heading" className={styles.title}>
-        Who sees what. Who does what.
+        Reference: who sees what, who does what
       </h2>
       <p className={styles.lede}>
-        Generated from the same policy object that drives the record and the actions. Your current
-        capacity, {ROLES[role].role}, is highlighted.
+        Every field and step against every party, generated from the same rules that drive the
+        record above. The party you are viewing as, {ROLES[role].role}, is highlighted.
       </p>
 
       {mode.kind === 'pending' && (

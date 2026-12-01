@@ -13,7 +13,11 @@ src/domain/
   chain.ts        the SHA-256 hash chain and its verification
   shipment.ts     sample record values, resolved from state
   seed.ts         events already on the record when the scenario opens
+  stages.ts       the shipment's progress as stages, each with its step and capacity
+  changes.ts      what one step changed for one party, in plain words
 ```
+
+`stages.ts` and `changes.ts` are read-only presentation helpers. They never decide whether a step may happen: every button they describe still goes through `eligibility()` and `transition()`.
 
 ## The permission policy
 
@@ -65,7 +69,7 @@ raiseDispute (settlement hold, acceptance kept) → addEvidence (E0, E1, E2)
   → resolveDispute (needs an E1 or E2 item) → hold lifted, financing allowed
 ```
 
-`eligibility(role, action, state)` asks the policy first (does this capacity hold the authority?) and the machine second (is it time?). The action panel and the "who can act next" list both come from it.
+`eligibility(role, action, state)` asks the policy first (does this capacity hold the authority?) and the machine second (is it time?). The store checks it again before every step, whatever the button said.
 
 ## The hash chain
 
@@ -79,10 +83,37 @@ with a genesis value of 64 zeros for the first event. The hashing uses `crypto.s
 
 `verifyChain` walks the events from the start. For each one it checks that `prev` equals the previous event's hash (a broken link means an event was removed, inserted or re-hashed) and that recomputing the hash from the event's content gives the stored hash (a mismatch means the content was edited). It reports the first event that fails.
 
-The "Edit event 1 in this browser" control changes a past summary without re-hashing, to show what verification catches. Nothing here is anchored to a ledger; it illustrates the idea of retained, verifiable context.
+The "Tamper with event 1" control changes a past summary without re-hashing, to show what verification catches. Nothing here is anchored to a ledger; it illustrates the idea of retained, verifiable context.
+
+## Components
+
+```
+src/components/
+  Workspace.tsx      lays out the page and wires the store to everything below
+  useShipment.ts     the store: viewer, state, chain, steps taken, last step
+  Intro.tsx          the plain headline, the route and the five companies
+  StageList.tsx      the main control: stages, branch choices, side steps, hold notice
+  StepFeedback.tsx   in the stage just done: the event and what changed for the viewer
+  SeeItAs.tsx        five tabs for viewing the record as one party, plus its profile
+  RecordView.tsx     the record as the viewer sees it: values, redactions and reasons
+  ProofCheck.tsx     end of the stages: verify the chain, tamper with event 1, start again
+  useChainCheck.ts   verification state shared by the proof check and the audit trail
+  AuditTimeline.tsx  "Proof: the audit trail", filtered, newest first
+  PermissionMatrix.tsx "Reference: who sees what, who does what"
+```
+
+Viewing and acting are separate. The store's `viewer` decides what the record, the audit summaries and the change sentences show; it never decides who acts. Each stage button carries its own acting capacity, `perform(command, actor)` checks eligibility for that capacity, and the audit event records it. One action, one acting capacity.
+
+The store keeps the last step (action, actor, state before and after, new event). `StepFeedback` renders it inside the stage the action belongs to (`STAGE_OF`), and the record highlights the fields `changesFor(viewer, before, after)` reports as opened or changed. Switching the viewer after a step recomputes both for the new party.
+
+The dispute branch is placed from the order of the steps taken: after acceptance, after the invoice or after financing, whichever came last before the dispute was raised.
 
 ## UI notes
 
-- One store (`useShipment`) holds the capacity, state and chain. Actions run through a small promise queue so two quick clicks never hash against the same predecessor.
-- The permission matrix mounts when it nears the viewport and renders only the layout that fits: a table on wide screens and collapsible stacked groups on phones.
-- Status is always text plus an icon, never colour alone. Reasons are disclosed with real buttons (`aria-expanded`, `aria-controls`), and switching capacity or acting is announced in a polite live region.
+- Layout: on phones the See it as tabs come first, then the stage list, then the record; on wide screens the stages are on the left and the tabs and record on the right (CSS grid areas, one DOM order). The tab row scrolls sideways inside itself on phones; the page never does.
+- Actions run through a small promise queue so two quick clicks never hash against the same predecessor.
+- After a step, focus moves to the heading of the stage that is now current, or to the proof check at the end. Results are announced in one polite live region, including what changed for the viewer.
+- The tabs follow the ARIA tabs pattern: `role="tablist"`, roving `tabindex`, arrow keys, Home and End, automatic activation, and the record as the `tabpanel`.
+- Highlights of changed fields respect `prefers-reduced-motion`: a static edge instead of an animation.
+- The permission matrix mounts when it nears the viewport and renders only the layout that fits: a table on wide screens and collapsible stacked groups on phones. Sections below the fold use `content-visibility: auto`.
+- Status is always text plus an icon, never colour alone. Reasons are disclosed with real buttons (`aria-expanded`, `aria-controls`).

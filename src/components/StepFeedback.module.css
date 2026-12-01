@@ -1,0 +1,57 @@
+.feedback {
+  margin-top: 0.6rem;
+  padding: 0.7rem 0.85rem 0.55rem;
+  border-left: 3px solid var(--violet);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--card);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  animation: arrive 0.5s var(--ease);
+}
+
+.feedback p {
+  margin: 0;
+}
+
+.capacity {
+  color: var(--muted);
+}
+
+.print {
+  margin-top: 0.2rem !important;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.change {
+  margin-top: 0.45rem !important;
+  font-weight: 600;
+}
+
+.sealed {
+  margin-top: 0.2rem !important;
+  color: var(--muted);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  color: var(--violet-hover);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback {
+    animation: none;
+  }
+}
