@@ -82,3 +82,9 @@
   line-height: 1.45;
   color: var(--muted);
 }
+
+@media (max-width: 639px) {
+  .parties {
+    display: none;
+  }
+}

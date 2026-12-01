@@ -35,7 +35,7 @@ export function RecordView({ role, state }: Props) {
     >
       <header className={styles.head}>
         <h2 id="record-heading" className={styles.title}>
-          Shipment record
+          The record, as the {ROLES[role].role} sees it
         </h2>
         <label className={styles.toggle} htmlFor={switchId}>
           <input

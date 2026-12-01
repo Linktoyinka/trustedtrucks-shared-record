@@ -9,15 +9,14 @@ import { AuditTimeline } from './AuditTimeline';
 import { Intro } from './Intro';
 import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
-import { RoleSwitcher } from './RoleSwitcher';
+import { SeeItAs, tabId } from './SeeItAs';
 import { StageList } from './StageList';
 import { useShipment } from './useShipment';
 import styles from './Workspace.module.css';
 
 export function visibleSummary(role: RoleId, state: ShipmentState): string {
   const seen = FIELD_IDS.filter((f) => visibility(f, role, state).visible).length;
-  const withheld = FIELD_IDS.length - seen;
-  return `${seen} of ${FIELD_IDS.length} fields visible to this capacity, ${withheld} withheld.`;
+  return `${seen} of ${FIELD_IDS.length} fields visible.`;
 }
 
 export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
@@ -34,18 +33,26 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
       <Intro />
 
       <div className={styles.work}>
+        <div className={styles.see}>
+          <SeeItAs
+            viewer={viewer}
+            onChange={onView}
+            visible={visibleSummary(viewer, state)}
+            panelId="record-panel"
+          />
+        </div>
         <div className={styles.flow}>
           <StageList state={state} steps={store.history.length} perform={perform} />
           <button type="button" className={styles.reset} onClick={reset}>
             Start again
           </button>
         </div>
-        <div className={styles.view}>
-          <RoleSwitcher
-            role={viewer}
-            onChange={onView}
-            visibleSummary={visibleSummary(viewer, state)}
-          />
+        <div
+          id="record-panel"
+          role="tabpanel"
+          aria-labelledby={tabId(viewer)}
+          className={styles.record}
+        >
           <RecordView role={viewer} state={state} />
         </div>
       </div>

@@ -15,12 +15,17 @@ describe('Workspace', () => {
   it('changes what the record shows when the viewer changes, without changing the next step', async () => {
     const user = userEvent.setup();
     render(<Workspace seedChain={seed} />);
-    expect(screen.getByText(/21 of 23 fields visible/)).toBeInTheDocument();
+    expect(screen.getByText(/Viewing as the Shipper/)).toHaveTextContent(
+      '21 of 23 fields visible.',
+    );
 
-    await user.click(screen.getByRole('radio', { name: /Carrier driver/ }));
-    expect(
-      screen.getByText(/15 of 23 fields visible/, { selector: 'p:not([role])' }),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Carrier driver/ }));
+    expect(screen.getByText(/Viewing as the Carrier driver/)).toHaveTextContent(
+      '15 of 23 fields visible.',
+    );
+    expect(screen.getByRole('tabpanel', { name: /Carrier driver/ })).toHaveTextContent(
+      'The record, as the Carrier driver sees it',
+    );
     expect(screen.getByTestId('announcer')).toHaveTextContent('Viewing as Carrier driver.');
     expect(screen.getByRole('button', { name: 'Carrier driver: Confirm pickup' })).toBeEnabled();
   });

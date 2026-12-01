@@ -12,6 +12,12 @@ test('see redaction, act from the stage list, and verify the audit chain', async
     page.getByText(/Withheld because: Belongs to the forwarder–carrier agreement/),
   ).toBeVisible();
 
+  // Seeing it as the driver changes the record, not the next step.
+  await page.getByRole('tab', { name: /Carrier driver/ }).click();
+  await expect(page.getByText(/Viewing as the Carrier driver/)).toContainText(
+    '15 of 23 fields visible.',
+  );
+
   // The next step is the first thing in the stage list, and its button names the capacity.
   await expect(page.locator('li[aria-current="step"]')).toContainText('Pickup in Rotterdam');
   await page.getByRole('button', { name: 'Carrier driver: Confirm pickup' }).click();
