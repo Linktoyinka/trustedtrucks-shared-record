@@ -39,3 +39,11 @@
   grid-area: record;
   min-width: 0;
 }
+
+/* On phones the record sits below the stages, well below the fold. */
+@media (max-width: 1023px) {
+  .record {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 2400px;
+  }
+}
