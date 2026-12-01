@@ -38,3 +38,14 @@ export function formatShort(iso: string): string {
     d.getUTCMinutes(),
   )}`;
 }
+
+/** "1 Jan 2027" */
+export function formatDate(iso: string): string {
+  const d = toLocal(iso);
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+/** The later of two scenario timestamps. */
+export function later(a: string, b: string): string {
+  return Date.parse(a) >= Date.parse(b) ? a : b;
+}

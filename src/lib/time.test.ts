@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addMinutes, formatShort, formatStamp } from './time';
+import { addMinutes, formatDate, formatShort, formatStamp, later } from './time';
 
 describe('scenario clock', () => {
   it('formats in CET regardless of the input offset', () => {
@@ -17,5 +17,20 @@ describe('scenario clock', () => {
 
   it('rejects an invalid timestamp', () => {
     expect(() => formatStamp('not a date')).toThrow('Invalid timestamp');
+  });
+});
+
+describe('date helpers', () => {
+  it('formats a date without the time', () => {
+    expect(formatDate('2026-12-02T23:30:00Z')).toBe('3 Dec 2026');
+  });
+
+  it('picks the later of two timestamps', () => {
+    expect(later('2026-12-02T16:05:00+01:00', '2026-12-02T15:00:00Z')).toBe(
+      '2026-12-02T16:05:00+01:00',
+    );
+    expect(later('2026-12-02T14:00:00+01:00', '2026-12-02T15:00:00+01:00')).toBe(
+      '2026-12-02T15:00:00+01:00',
+    );
   });
 });
