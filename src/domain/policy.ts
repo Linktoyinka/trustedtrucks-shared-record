@@ -331,3 +331,92 @@ export function visibility(field: FieldId, role: RoleId, state: ShipmentState): 
   }
   return { visible: rule.see, reason: rule.because };
 }
+
+/* Actions: which acting capacity holds the authority to perform each one.
+   When an action may happen is a state-machine concern (see machine.ts). */
+
+export const ACTION_IDS = [
+  'confirmPickup',
+  'addDelayNote',
+  'reportArrival',
+  'clearCustomsHold',
+  'uploadPod',
+  'acceptDelivery',
+  'raiseInvoice',
+  'financeInvoice',
+  'raiseDispute',
+  'addEvidence',
+  'resolveDispute',
+] as const;
+export type ActionId = (typeof ACTION_IDS)[number];
+
+export interface ActionRule {
+  label: string;
+  actors: readonly RoleId[];
+  /** Why these capacities, and only these, hold the authority. */
+  authority: string;
+}
+
+export const ACTIONS: Record<ActionId, ActionRule> = {
+  confirmPickup: {
+    label: 'Confirm pickup',
+    actors: ['driver'],
+    authority: 'The driver signs the CMR at collection and checks the seal in person.',
+  },
+  addDelayNote: {
+    label: 'Add delay note',
+    actors: ['driver', 'dispatcher'],
+    authority:
+      'Execution parties report on the journey: the driver on the road, the dispatcher in planning.',
+  },
+  reportArrival: {
+    label: 'Report arrival',
+    actors: ['driver'],
+    authority: 'Only the party at the vehicle can state that the goods are at the delivery point.',
+  },
+  clearCustomsHold: {
+    label: 'Clear customs hold',
+    actors: ['customs'],
+    authority: 'Only the customs broker’s purpose-bound access covers the declaration.',
+  },
+  uploadPod: {
+    label: 'Upload POD',
+    actors: ['driver'],
+    authority: 'The driver obtains the consignee’s signature at unloading.',
+  },
+  acceptDelivery: {
+    label: 'Accept delivery',
+    actors: ['shipper'],
+    authority: 'Acceptance is a decision of the contract party, not an observation by the carrier.',
+  },
+  raiseInvoice: {
+    label: 'Raise invoice',
+    actors: ['dispatcher'],
+    authority: 'The forwarder is the creditor under the agreement and constructs the invoice.',
+  },
+  financeInvoice: {
+    label: 'Finance invoice',
+    actors: ['factor'],
+    authority: 'Only the factoring partner’s PT-3 access is granted for financing this receivable.',
+  },
+  raiseDispute: {
+    label: 'Raise dispute',
+    actors: ['shipper'],
+    authority:
+      'The contract party that accepted delivery can challenge it. Acceptance stays on record.',
+  },
+  addEvidence: {
+    label: 'Add evidence',
+    actors: ['shipper', 'dispatcher', 'driver'],
+    authority:
+      'Parties to the execution may contribute evidence. Each item keeps its own quality tier.',
+  },
+  resolveDispute: {
+    label: 'Resolve dispute',
+    actors: ['shipper'],
+    authority: 'The party that raised the dispute resolves or withdraws it.',
+  },
+};
+
+export const mayPerform = (role: RoleId, action: ActionId): boolean =>
+  ACTIONS[action].actors.includes(role);
