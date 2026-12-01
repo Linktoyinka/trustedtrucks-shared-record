@@ -8,6 +8,7 @@ import type { ShipmentState } from '@/domain/state';
 import { ActionPanel } from './ActionPanel';
 import { AuditTimeline } from './AuditTimeline';
 import { CaseState, NextActions } from './CaseState';
+import { Intro } from './Intro';
 import { Journey } from './Journey';
 import { PermissionMatrix } from './PermissionMatrix';
 import { RecordView } from './RecordView';
@@ -32,23 +33,7 @@ export function Workspace({ seedChain }: { seedChain: AuditEvent[] }) {
 
   return (
     <>
-      <div className={styles.intro}>
-        <div>
-          <p className={styles.eyebrow}>
-            <span>01</span> / Shared shipment record
-          </p>
-          <h1 className={styles.headline}>
-            One shipment.
-            <br />
-            Every side.
-          </h1>
-        </div>
-        <p className={styles.lede}>
-          The same record of a Rotterdam to Berlin road shipment, seen through each acting capacity.
-          Shared context follows permissions: switch the capacity and watch what each party can see
-          and do.
-        </p>
-      </div>
+      <Intro />
 
       <Journey state={state} />
 
