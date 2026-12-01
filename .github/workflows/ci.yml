@@ -48,6 +48,10 @@ jobs:
     name: End-to-end (Playwright, static export)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # The Playwright image ships the browsers and their system libraries, so the
+    # job does not depend on apt mirrors being reachable.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
     steps:
       - uses: actions/checkout@v4
 
@@ -58,9 +62,6 @@ jobs:
 
       - name: Install
         run: npm ci
-
-      - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
 
       - name: Build
         run: npm run build
